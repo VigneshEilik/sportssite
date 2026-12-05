@@ -2,11 +2,49 @@ import type { Metadata } from "next";
 import { SITE } from "@/data/site";
 import { Breadcrumbs, LightSection } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Privacy Policy", description: "Privacy policy for the SV SPORTS showcase website." };
+export const metadata: Metadata = {
+  title: { absolute: "Privacy Policy | SV SPORTS Coimbatore" },
+  description: "Read how the SV SPORTS Coimbatore showcase website handles your data: no accounts, no online orders, and enquiries sent only via WhatsApp or email.",
+  alternates: { canonical: "/privacy/" },
+  openGraph: {
+    title: "Privacy Policy | SV SPORTS Coimbatore",
+    description: "Read how the SV SPORTS Coimbatore showcase website handles your data: no accounts, no online orders, and enquiries sent only via WhatsApp or email.",
+    url: "/privacy/",
+    type: "website",
+    siteName: "SV SPORTS",
+  },
+  twitter: {
+    card: "summary",
+    title: "Privacy Policy | SV SPORTS Coimbatore",
+    description: "Read how the SV SPORTS Coimbatore showcase website handles your data: no accounts, no online orders, and enquiries sent only via WhatsApp or email.",
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://sportssite-one.vercel.app/privacy/#webpage",
+      url: "https://sportssite-one.vercel.app/privacy/",
+      name: "Privacy Policy | SV SPORTS Coimbatore",
+      description: "Read how the SV SPORTS Coimbatore showcase website handles your data: no accounts, no online orders, and enquiries sent only via WhatsApp or email.",
+      inLanguage: "en",
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://sportssite-one.vercel.app/" },
+        { "@type": "ListItem", position: 2, name: "Privacy Policy", item: "https://sportssite-one.vercel.app/privacy/" },
+      ],
+    },
+  ],
+};
 
 export default function PrivacyPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="bg-ink pb-14 pt-32">
         <div className="container-x">
           <Breadcrumbs items={[{ label: "Privacy Policy" }]} />
@@ -17,6 +55,7 @@ export default function PrivacyPage() {
       <LightSection>
         <article className="container-x prose-sv max-w-3xl">
           <p>This website is a product showcase for SV SPORTS, Coimbatore. It is designed to collect as little information as possible.</p>
+          <p>In short: you can browse this website without giving us any personal information, and we only receive a message from you if you choose to send one through WhatsApp or email.</p>
           <h2>No accounts, no online orders</h2>
           <p>There is no login, registration, shopping cart or payment on this website. We do not run a database of visitors or customers through this site.</p>
           <h2>Enquiry form</h2>
