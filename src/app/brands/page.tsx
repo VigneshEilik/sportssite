@@ -8,11 +8,57 @@ import { PageHero, LightSection, SectionHeading, CtaBand } from "@/components/ui
 import { ProductArt } from "@/components/ProductArt";
 import { Stagger, StaggerItem } from "@/components/motion";
 
-export const metadata: Metadata = { title: "All Brands", description: "Explore the sports brands showcased at SV SPORTS, Coimbatore." };
+const PAGE_TITLE = "All Sports Brands in Coimbatore | SV SPORTS";
+const PAGE_DESCRIPTION = "Explore 17 sports brands at SV SPORTS Coimbatore, from Nike, Puma and Adidas to trusted Indian names. Compare them side by side in one showroom.";
+
+export const metadata: Metadata = {
+  title: { absolute: PAGE_TITLE },
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: "/brands/" },
+  openGraph: {
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: "/brands/",
+    type: "website",
+    siteName: "SV SPORTS",
+  },
+  twitter: { card: "summary", title: PAGE_TITLE, description: PAGE_DESCRIPTION },
+};
+
+const SITE_ROOT = "https://sportssite-one.vercel.app";
 
 export default function BrandsPage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ROOT}/` },
+          { "@type": "ListItem", position: 2, name: "Brands", item: `${SITE_ROOT}/brands/` },
+        ],
+      },
+      {
+        "@type": "CollectionPage",
+        name: "All Brands",
+        url: `${SITE_ROOT}/brands/`,
+        description: PAGE_DESCRIPTION,
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: BRANDS.map((b, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: b.name,
+            url: `${SITE_ROOT}/brands/${b.slug}/`,
+          })),
+        },
+      },
+    ],
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHero
         kicker="17 Brands"
         title="All Brands"
@@ -43,7 +89,13 @@ export default function BrandsPage() {
               </StaggerItem>
             ))}
           </Stagger>
-          <p className="mt-12 max-w-3xl text-sm text-ink/50">{BRAND_DISCLAIMER}</p>
+          <p className="mt-12 max-w-3xl text-sm text-ink/70">
+            SV SPORTS shows 17 sports brands in its Coimbatore showroom, from international performance names to trusted Indian sports names. Each brand has its own page listing the products we showcase, so you can compare and choose properly.
+          </p>
+          <p className="mt-3 max-w-3xl text-sm text-ink/70">
+            Prefer to start from the product instead? See <Link href="/products/" className="font-semibold text-flame underline">all products</Link> in one place.
+          </p>
+          <p className="mt-6 max-w-3xl text-sm text-ink/50">{BRAND_DISCLAIMER}</p>
         </div>
       </LightSection>
       <CtaBand />
