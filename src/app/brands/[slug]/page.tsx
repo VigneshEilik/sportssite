@@ -10,13 +10,52 @@ import { ProductBrowser } from "@/components/ProductBrowser";
 
 export const dynamicParams = false;
 
+const SITE_URL = "https://sportssite-one.vercel.app";
+const SITE_NAME = "SV SPORTS";
+
+// Trims the brand description to a search-friendly length without cutting mid-sentence where possible.
+function shortDescription(text: string, max = 155): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const sentences = clean.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [];
+  let out = "";
+  for (const s of sentences) {
+    if ((out + s).trim().length > max) break;
+    out += s;
+  }
+  out = out.trim();
+  if (out.length >= 120) return out;
+  const cut = clean.slice(0, max - 1);
+  return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:\-–]+$/, "") + "…";
+}
+
 export function generateStaticParams() {
   return BRANDS.map((b) => ({ slug: b.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const b = getBrand((await params).slug);
-  return b ? { title: `${b.name} Collection`, description: b.description } : {};
+  if (!b) return {};
+  const title = `${b.name} Collection in Coimbatore | ${SITE_NAME}`;
+  const description = shortDescription(b.description);
+  const path = `/brands/${b.slug}/`;
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title,
+      description,
+      url: path,
+      type: "website",
+      siteName: SITE_NAME,
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+    },
+  };
 }
 
 export default async function BrandPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -24,8 +63,29 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
   if (!b) notFound();
   const products = productsForBrand(b.slug);
   const others = BRANDS.filter((x) => x.slug !== b.slug).slice(0, 8);
+  const pageUrl = `${SITE_URL}/brands/${b.slug}/`;
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Brands", item: `${SITE_URL}/brands/` },
+        { "@type": "ListItem", position: 3, name: b.name, item: pageUrl },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: `${b.name} collection at ${SITE_NAME}`,
+      description: shortDescription(b.description),
+      url: pageUrl,
+      isPartOf: { "@type": "WebSite", name: SITE_NAME, url: `${SITE_URL}/` },
+    },
+  ];
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHero
         kicker={`Brand · ${b.origin}`}
         title={`${b.name}`}
@@ -67,6 +127,9 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
               </Link>
             ))}
           </div>
+          <p className="mt-8 text-sm text-white/60">
+            Want to compare {b.name} with other labels? See <Link href="/brands/" className="text-white underline">all brands at SV SPORTS</Link>.
+          </p>
         </div>
       </DarkSection>
       <CtaBand />
