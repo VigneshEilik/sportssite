@@ -4,7 +4,26 @@ import { SITE, mailLink, whatsappLink } from "@/data/site";
 import { PageHero, LightSection, DarkSection } from "@/components/ui";
 import { EnquiryForm } from "@/components/EnquiryForm";
 
-export const metadata: Metadata = { title: "Contact Us", description: `Contact SV SPORTS, Coimbatore. Phone ${SITE.phone}, email ${SITE.email}.` };
+const PAGE_TITLE = "SV Sports Coimbatore Contact: Call, WhatsApp, Email";
+const PAGE_DESCRIPTION = "Contact SV SPORTS in Coimbatore, Tamil Nadu. Call, WhatsApp or email us about sizes, availability and team orders, or send an enquiry online.";
+
+export const metadata: Metadata = {
+  title: { absolute: PAGE_TITLE },
+  description: PAGE_DESCRIPTION,
+  alternates: { canonical: "/contact/" },
+  openGraph: {
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: "/contact/",
+    type: "website",
+    siteName: "SV SPORTS",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+  },
+};
 
 export default function ContactPage() {
   const cards = [
@@ -13,8 +32,65 @@ export default function ContactPage() {
     { icon: Mail, title: "Email", value: SITE.email, href: SITE.emailHref, cta: "Send email" },
     { icon: MapPin, title: "Location", value: SITE.address, href: SITE.mapsHref, cta: "Open in Google Maps", ext: true },
   ];
+  const faqs = [
+    {
+      q: "How can I contact SV SPORTS in Coimbatore?",
+      a: `Call or WhatsApp us on ${SITE.phone}, email ${SITE.email}, or send an enquiry using the form on this page.`,
+    },
+    {
+      q: "What can I ask SV SPORTS about?",
+      a: "Ask about availability, sizes, colours, team orders or anything sport.",
+    },
+    {
+      q: "Can schools, academies and organisations make business enquiries?",
+      a: "Yes. Schools, colleges, academies, corporates and tournament organisers can talk to us about team jerseys, tracksuits, equipment and bulk requirements.",
+    },
+  ];
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": "https://sportssite-one.vercel.app/contact/#webpage",
+        url: "https://sportssite-one.vercel.app/contact/",
+        name: PAGE_TITLE,
+        description: PAGE_DESCRIPTION,
+        inLanguage: "en",
+      },
+      {
+        "@type": "LocalBusiness",
+        "@id": "https://sportssite-one.vercel.app/contact/#business",
+        name: "SV SPORTS",
+        url: "https://sportssite-one.vercel.app/",
+        telephone: SITE.phone,
+        email: SITE.email,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: SITE.city,
+          addressRegion: SITE.region,
+          addressCountry: "IN",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://sportssite-one.vercel.app/" },
+          { "@type": "ListItem", position: 2, name: "Contact", item: "https://sportssite-one.vercel.app/contact/" },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHero
         kicker="Contact SV Sports"
         title="Contact Us"
@@ -30,6 +106,7 @@ export default function ContactPage() {
       </PageHero>
 
       <DarkSection className="!py-16">
+        <h2 className="sr-only">Ways to contact SV Sports Coimbatore</h2>
         <div className="container-x grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map((c) => (
             <a key={c.title} href={c.href} {...(c.ext ? { target: "_blank", rel: "noreferrer" } : {})} className="group rounded-3xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-neon">
@@ -47,6 +124,9 @@ export default function ContactPage() {
           <div>
             <p className="kicker text-flame">Visit the store</p>
             <h2 className="display mt-3 text-5xl md:text-6xl">SV SPORTS</h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink/70">
+              To contact SV Sports Coimbatore, call, WhatsApp or email us, or send an enquiry using the form. We can help with availability, sizes, colours and team orders.
+            </p>
             <address className="mt-4 not-italic text-lg leading-relaxed text-ink/70">
               {SITE.city}, {SITE.region}<br />
               Phone: <a href={SITE.phoneHref} className="font-semibold text-ink hover:text-flame">{SITE.phone}</a><br />
@@ -77,6 +157,18 @@ export default function ContactPage() {
             <p className="kicker text-flame">Enquiry form</p>
             <h2 className="display mt-3 text-4xl md:text-5xl">Tell us what you need</h2>
             <div className="mt-8"><EnquiryForm /></div>
+          </div>
+        </div>
+
+        <div className="container-x mt-16">
+          <h2 className="display text-3xl md:text-4xl">Contact questions, answered</h2>
+          <div className="mt-6 grid gap-6 md:grid-cols-3">
+            {faqs.map((f) => (
+              <div key={f.q} className="rounded-3xl bg-white p-6">
+                <h3 className="text-lg font-bold">{f.q}</h3>
+                <p className="mt-2 text-ink/60">{f.a}</p>
+              </div>
+            ))}
           </div>
         </div>
       </LightSection>
