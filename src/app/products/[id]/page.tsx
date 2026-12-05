@@ -14,13 +14,36 @@ import ProductViewer from "@/components/three/ProductViewer";
 
 export const dynamicParams = false;
 
+const SITE_ROOT = "https://sportssite-one.vercel.app";
+
+function metaDescription(text: string) {
+  const suffix = " Pricing and availability on request at SV SPORTS, Coimbatore.";
+  let d = text.trim();
+  if (d.length < 120) d = d + suffix;
+  if (d.length <= 155) return d;
+  const cut = d.slice(0, 154);
+  const lastSpace = cut.lastIndexOf(" ");
+  return cut.slice(0, lastSpace > 100 ? lastSpace : 154).replace(/[\s,;:.-]+$/, "") + "…";
+}
+
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ id: p.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const p = getProduct((await params).id);
-  return p ? { title: p.name, description: p.description } : {};
+  if (!p) return {};
+  const brandName = getBrand(p.brand)?.name;
+  const title = brandName && !p.name.toLowerCase().includes(brandName.toLowerCase()) ? `${brandName} ${p.name}` : p.name;
+  const description = metaDescription(p.description);
+  const url = `${SITE_ROOT}/products/${p.id}/`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "website", siteName: "SV SPORTS" },
+    twitter: { card: "summary", title, description },
+  };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -31,8 +54,44 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const related = relatedProducts(p, 4);
   const msg = `Hi SV SPORTS, I'd like to know more about: ${p.name} (${brand?.name}, ${p.category}). Is it available, and in which sizes/colours?`;
 
+  const pageUrl = `${SITE_ROOT}/products/${p.id}/`;
+  const abs = (href: string) => (href.startsWith("/") ? `${SITE_ROOT}${href}` : href);
+  const crumbs = [
+    { name: "Products", url: abs("/products/") },
+    ...(sport ? [{ name: sport.title, url: abs(collectionHref(sport)) }] : []),
+    { name: p.name, url: pageUrl },
+  ];
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    description: p.description,
+    url: pageUrl,
+    category: p.category,
+    color: p.colorway,
+    ...(brand?.name ? { brand: { "@type": "Brand", name: brand.name } } : {}),
+    additionalProperty: Object.entries(p.specs).map(([k, v]) => ({
+      "@type": "PropertyValue",
+      name: k,
+      value: String(v),
+    })),
+  };
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((c, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: c.name,
+      item: c.url,
+    })),
+  };
+  const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, "\\u003c");
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(productJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbJsonLd) }} />
       <section className="relative bg-ink pb-20 pt-28 md:pt-32">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_30%_40%,rgba(255,91,36,0.12),transparent_55%)]" />
         <div className="container-x relative">
