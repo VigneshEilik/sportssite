@@ -7,11 +7,52 @@ import { PageHero, LightSection, DarkSection, SectionHeading, CtaBand } from "@/
 import { Reveal } from "@/components/motion";
 import { ProductArt } from "@/components/ProductArt";
 
-export const metadata: Metadata = { title: "About SV Sports", description: ABOUT_MAIN.intro };
+const ABOUT_TITLE = "About SV Sports: Our Story & Mission";
+const ABOUT_DESCRIPTION =
+  "Learn about SV SPORTS in Coimbatore: our story, vision, mission and community, plus the sports footwear, sportswear and equipment we stock.";
+
+export const metadata: Metadata = {
+  title: ABOUT_TITLE,
+  description: ABOUT_DESCRIPTION,
+  alternates: { canonical: "/about/" },
+  openGraph: {
+    title: ABOUT_TITLE,
+    description: ABOUT_DESCRIPTION,
+    url: "/about/",
+    type: "website",
+    siteName: "SV SPORTS",
+  },
+  twitter: {
+    card: "summary",
+    title: ABOUT_TITLE,
+    description: ABOUT_DESCRIPTION,
+  },
+};
+
+const aboutJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": "https://sportssite-one.vercel.app/about/#webpage",
+      url: "https://sportssite-one.vercel.app/about/",
+      name: ABOUT_TITLE,
+      description: ABOUT_DESCRIPTION,
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: "https://sportssite-one.vercel.app/" },
+        { "@type": "ListItem", position: 2, name: "About", item: "https://sportssite-one.vercel.app/about/" },
+      ],
+    },
+  ],
+};
 
 export default function AboutPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }} />
       <PageHero
         kicker={`SV SPORTS · ${SITE.city}`}
         title="About SV Sports"
@@ -35,6 +76,12 @@ export default function AboutPage() {
       <LightSection>
         <div className="container-x">
           <SectionHeading kicker="Get to know us" title="The SV Sports story" />
+          <p className="mb-4 max-w-2xl text-ink/65">
+            SV SPORTS is based in {SITE.city}. To get to know us better, read <Link href="/about/story/" className="font-semibold text-flame">our story</Link>, <Link href="/about/vision/" className="font-semibold text-flame">our vision</Link> and <Link href="/about/mission/" className="font-semibold text-flame">our mission</Link>.
+          </p>
+          <p className="mb-8 max-w-2xl text-ink/65">
+            Each page below explains a different side of SV SPORTS, from what we stand for to the sports community around us.
+          </p>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {ABOUT_PAGES.map((a) => (
               <Link key={a.slug} href={`/about/${a.slug}/`} className="group card-lift flex flex-col rounded-3xl bg-white p-6">
